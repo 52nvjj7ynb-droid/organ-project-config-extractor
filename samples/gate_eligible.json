@@ -1,9 +1,0 @@
-{
-  "state": {
-    "op": "gate",
-    "interview_type": "kickoff",
-    "project_id": 42,
-    "project_exists": true,
-    "transcript": "Q: What is this project for?\nA: Mapping our logistics ops.\n"
-  }
-}

@@ -1,0 +1,15 @@
+{
+  "_comment": "Eligible type but the transcript text is empty/whitespace. decide() rejects -> config null (mirrors the empty-transcript guard).",
+  "state": {
+    "transcript": {
+      "interview_type": "review",
+      "text": "   ",
+      "current_config": null,
+      "extracted": {
+        "purpose": "p",
+        "scope": "s",
+        "desired_outcomes": "d"
+      }
+    }
+  }
+}

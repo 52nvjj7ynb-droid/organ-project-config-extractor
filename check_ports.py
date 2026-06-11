@@ -11,10 +11,9 @@ Asserts, with a non-zero exit on any failure (so CI goes red):
      `state.get("<literal>")` calls in organ.py; the set of read keys must equal
      the set of declared input names (no undeclared read, no phantom declared input).
   4. decide() WRITES exactly the declared output names — behavioural union over a
-     set of representative states (one+ per op, covering eligible/skip/valid/invalid).
-     Every key produced under result["output"] must be declared, and every declared
-     output must be produced by at least one representative call (multi-op union
-     coverage — branches emit different output subsets).
+     set of representative states covering the eligible/valid path and every
+     rejection path. Every key produced under result["output"] must be declared,
+     and every declared output must be produced by at least one representative call.
 
 The canonical standard (orchestrator CONNECTORS.md + types.json) is unreachable to
 this build; types.json is vendored. See its _comment for the reconciliation note.
@@ -118,20 +117,23 @@ def check_reads(ports_inputs: list[dict]) -> None:
 # --------------------------------------------------------------------------- #
 # 4. decide WRITES exactly the declared outputs (behavioural union coverage)
 # --------------------------------------------------------------------------- #
-# Representative states cover every op and every branch that emits a distinct
-# output subset, so the union of produced keys == the full declared output set.
+# Single output port (`config`): every branch — eligible/valid AND each rejection
+# path — emits output={"config": ...}, so the union of produced keys == {"config"}.
+# Representative states cover all branches to prove no branch leaks an extra key.
 _REPRESENTATIVE_STATES = [
-    # gate — every guard + the eligible path
-    {"op": "gate", "interview_type": "survey"},
-    {"op": "gate", "interview_type": "kickoff"},
-    {"op": "gate", "interview_type": "kickoff", "project_id": 7, "project_exists": False},
-    {"op": "gate", "interview_type": "review", "project_id": 7, "project_exists": True, "transcript": ""},
-    {"op": "gate", "interview_type": "kickoff", "project_id": 7, "project_exists": True,
-     "transcript": "Q: Why?\nA: Because."},
-    # validate — invalid + valid paths
-    {"op": "validate", "extracted_config": "nope"},
-    {"op": "validate", "extracted_config": {"purpose": "x"}},
-    {"op": "validate", "extracted_config": {"purpose": "p", "scope": "s", "desired_outcomes": "d"}},
+    # non-dict input -> reject
+    {"transcript": "not-a-bundle"},
+    # wrong interview type -> reject
+    {"transcript": {"interview_type": "survey", "text": "x", "extracted": {}}},
+    # empty transcript -> reject
+    {"transcript": {"interview_type": "kickoff", "text": "   ", "extracted": {}}},
+    # missing extraction -> reject
+    {"transcript": {"interview_type": "kickoff", "text": "Q: Why?\nA: Because."}},
+    # missing required field -> reject
+    {"transcript": {"interview_type": "review", "text": "t", "extracted": {"purpose": "p"}}},
+    # eligible + valid -> config
+    {"transcript": {"interview_type": "kickoff", "text": "Q: Why?\nA: Because.",
+                    "extracted": {"purpose": "p", "scope": "s", "desired_outcomes": "d"}}},
 ]
 
 

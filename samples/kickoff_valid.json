@@ -1,0 +1,16 @@
+{
+  "_comment": "Eligible kick-off interview. The upstream Claude adapter edge has folded its candidate into `extracted`; decide() validates + normalises -> ProjectConfig with optional fields filled to null where absent.",
+  "state": {
+    "transcript": {
+      "interview_type": "kickoff",
+      "text": "Q: Why are we running these interviews?\nA: To map the order-to-cash flow.\n\nQ: What's in scope?\nA: Sales, finance, and the warehouse handoff.\n",
+      "current_config": null,
+      "extracted": {
+        "purpose": "Map how orders move from sale to cash so we can recommend automation.",
+        "scope": "Sales, finance, and the warehouse handoff; excludes HR and payroll.",
+        "desired_outcomes": "A prioritised list of automation opportunities with rough ROI.",
+        "business_context": "Mid-size logistics firm, ~40 staff, manual spreadsheet handoffs."
+      }
+    }
+  }
+}

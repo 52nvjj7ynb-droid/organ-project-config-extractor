@@ -1,0 +1,14 @@
+{
+  "_comment": "Ineligible: a 'user' interview, not kick-off/review. decide() rejects -> config null (source returns False before any extraction).",
+  "state": {
+    "transcript": {
+      "interview_type": "user",
+      "text": "Q: What slows you down?\nA: Re-keying invoices.\n",
+      "extracted": {
+        "purpose": "p",
+        "scope": "s",
+        "desired_outcomes": "d"
+      }
+    }
+  }
+}

@@ -1,9 +1,0 @@
-{
-  "state": {
-    "op": "validate",
-    "extracted_config": {
-      "purpose": "Only the purpose was extracted.",
-      "scope": "Some scope text."
-    }
-  }
-}

@@ -1,0 +1,12 @@
+{
+  "_comment": "Eligible interview but the extraction is missing required fields (only `purpose`). decide() rejects -> config null (mirrors the required_fields check returning None).",
+  "state": {
+    "transcript": {
+      "interview_type": "kickoff",
+      "text": "Q: Why?\nA: Because.\n",
+      "extracted": {
+        "purpose": "Only the purpose was captured."
+      }
+    }
+  }
+}

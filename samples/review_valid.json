@@ -1,0 +1,19 @@
+{
+  "_comment": "Eligible review interview. The review adapter's prompt used `current_config`; decide() ignores it and just validates the refreshed `extracted`. No optional fields supplied -> all three normalised to null.",
+  "state": {
+    "transcript": {
+      "interview_type": "review",
+      "text": "Q: Has the scope changed since kick-off?\nA: Yes, add returns processing.\n",
+      "current_config": {
+        "purpose": "Map order-to-cash.",
+        "scope": "Sales and finance.",
+        "desired_outcomes": "Automation opportunities."
+      },
+      "extracted": {
+        "purpose": "Map order-to-cash including post-sale returns.",
+        "scope": "Sales, finance, and returns processing.",
+        "desired_outcomes": "Automation opportunities across the extended flow."
+      }
+    }
+  }
+}

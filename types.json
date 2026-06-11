@@ -1,11 +1,38 @@
 {
-  "_comment": "Vendored type vocabulary. The canonical orchestrator vocabulary lives at Data-Flow-Advisory/orchestrator@feat/drift-gate/types.json but is UNREACHABLE to this build (repo + raw both 404). These are the JSON-primitive types the ports map to; once the canonical types.json is readable the type *names* should be reconciled. No new/non-primitive type was needed for this organ.",
+  "_comment": "Vendored type vocabulary. The canonical orchestrator vocabulary lives at Data-Flow-Advisory/orchestrator@feat/drift-gate/types.json + CONNECTORS.md but was UNREACHABLE at build time (repo + raw both 404). Primitives are the JSON base types. TWO composite types are PROPOSED here for reconciliation into the canonical vocabulary: `InterviewTranscript` (the organ's single input) and `ProjectConfig` (its single output). Once the canonical types.json is readable the names + shapes below should be reconciled with it.",
   "types": {
     "string":  {"json": "string",  "description": "UTF-8 text"},
     "integer": {"json": "integer", "description": "Whole number"},
     "number":  {"json": "number",  "description": "Integer or float"},
     "boolean": {"json": "boolean", "description": "true / false"},
-    "object":  {"json": "object",  "description": "JSON object (may be null when the port is optional/invalid)"},
-    "array":   {"json": "array",   "description": "JSON array"}
+    "object":  {"json": "object",  "description": "JSON object (may be null when a port is optional/invalid)"},
+    "array":   {"json": "array",   "description": "JSON array"},
+
+    "InterviewTranscript": {
+      "json": "object",
+      "_proposed": true,
+      "description": "An enriched discovery-interview transcript handed to this organ. The upstream Claude/LLM ADAPTER EDGE (the I/O the source kept in _extract_config_with_claude) runs BEFORE this organ and folds its structured candidate into the bundle under `extracted`. decide() never calls the LLM; it validates the bundle purely.",
+      "shape": {
+        "interview_type": "string  — 'kickoff' | 'review'; any other value is rejected (mirrors the extract_and_update_project_config eligibility guard).",
+        "text":           "string  — the built Q&A transcript (caller's _build_transcript output). Empty/whitespace ⇒ nothing to extract, config rejected.",
+        "current_config": "object | null — the existing Project.interview_config_json (review interviews only). Used by the upstream review-extractor adapter's prompt; decide() ignores it.",
+        "extracted":      "object | null — the raw config the upstream Claude adapter produced (post json.loads). decide() validates + normalises this into a ProjectConfig."
+      }
+    },
+
+    "ProjectConfig": {
+      "json": "object",
+      "_proposed": true,
+      "description": "A structured project brief written to Project.interview_config_json. The validated + normalised output of this organ (null when the transcript is ineligible or the extraction is malformed/incomplete).",
+      "shape": {
+        "purpose":          "string  — required. Why these interviews are being conducted.",
+        "scope":            "string  — required. What is in / out of scope.",
+        "desired_outcomes": "string  — required. The information / insights / deliverables needed.",
+        "success_criteria": "string | null — optional; normalised to null when absent.",
+        "delivery_timeline":"string | null — optional; normalised to null when absent.",
+        "business_context": "string | null — optional; normalised to null when absent.",
+        "_note": "Any other keys the extractor produced are preserved verbatim (the source mutates the dict in place rather than rebuilding it)."
+      }
+    }
   }
 }
