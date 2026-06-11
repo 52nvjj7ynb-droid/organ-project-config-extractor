@@ -1,0 +1,11 @@
+{
+  "state": {
+    "op": "validate",
+    "extracted_config": {
+      "purpose": "Discover the ops team's manual workflows.",
+      "scope": "Inbound logistics and yard movements; excludes finance.",
+      "desired_outcomes": "A blueprint of automatable steps and recommended software.",
+      "business_context": "Port logistics operator, ~120 staff, paperwork-heavy."
+    }
+  }
+}

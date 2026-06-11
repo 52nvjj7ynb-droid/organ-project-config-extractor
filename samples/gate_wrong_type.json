@@ -1,0 +1,9 @@
+{
+  "state": {
+    "op": "gate",
+    "interview_type": "user",
+    "project_id": 42,
+    "project_exists": true,
+    "transcript": "Q: anything?\nA: yes\n"
+  }
+}
