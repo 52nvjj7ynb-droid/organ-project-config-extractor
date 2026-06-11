@@ -10,6 +10,8 @@ plus dispatch + fail-safe behaviour, and the ports.json conformance contract.
 
 import json
 import os
+import subprocess
+import sys
 
 import pytest
 
@@ -241,3 +243,92 @@ class TestSamples:
         r = self._run("validate_missing_required.json")
         assert r["output"]["valid"] is False
         assert r["output"]["error"] == "missing_required_fields"
+
+
+# --------------------------------------------------------------------------- #
+# ports.json conformance — check_ports.py must pass, and must FAIL on tampering
+# --------------------------------------------------------------------------- #
+class TestPortsConformance:
+    def test_check_ports_passes(self):
+        proc = subprocess.run(
+            [sys.executable, os.path.join(HERE, "check_ports.py")],
+            capture_output=True, text=True,
+        )
+        assert proc.returncode == 0, f"check_ports.py failed:\n{proc.stdout}\n{proc.stderr}"
+
+    def test_ports_json_parses_and_types_known(self):
+        with open(os.path.join(HERE, "ports.json")) as f:
+            ports = json.load(f)
+        with open(os.path.join(HERE, "types.json")) as f:
+            vocab = json.load(f)
+        known = set(vocab["types"])
+        for p in ports["inputs"] + ports["outputs"]:
+            assert p["type"] in known
+
+    def _run_check_ports_with(self, tmp_path, ports_obj):
+        """Copy the organ into tmp_path with a tampered ports.json; run check_ports."""
+        import shutil
+        for fn in ("organ.py", "check_ports.py", "types.json"):
+            shutil.copy(os.path.join(HERE, fn), tmp_path / fn)
+        os.makedirs(tmp_path / "samples", exist_ok=True)
+        with open(tmp_path / "ports.json", "w") as f:
+            json.dump(ports_obj, f)
+        return subprocess.run(
+            [sys.executable, str(tmp_path / "check_ports.py")],
+            capture_output=True, text=True,
+        )
+
+    def test_negative_unknown_type(self, tmp_path):
+        bad = {
+            "inputs": [{"name": "op", "type": "string", "required": True}],
+            "outputs": [{"name": "eligible", "type": "made_up_type"}],
+        }
+        proc = self._run_check_ports_with(tmp_path, bad)
+        assert proc.returncode != 0
+        assert "unknown type" in proc.stdout
+
+    def test_negative_undeclared_input(self, tmp_path):
+        # drop 'transcript' -> organ reads it but it's not declared
+        bad = {
+            "inputs": [
+                {"name": "op", "type": "string", "required": True},
+                {"name": "interview_type", "type": "string", "required": False},
+                {"name": "project_id", "type": "integer", "required": False},
+                {"name": "project_exists", "type": "boolean", "required": False},
+                {"name": "extracted_config", "type": "object", "required": False},
+            ],
+            "outputs": [
+                {"name": "eligible", "type": "boolean"},
+                {"name": "reason", "type": "string"},
+                {"name": "valid", "type": "boolean"},
+                {"name": "config", "type": "object"},
+                {"name": "error", "type": "string"},
+            ],
+        }
+        proc = self._run_check_ports_with(tmp_path, bad)
+        assert proc.returncode != 0
+        assert "not declared as inputs" in proc.stdout
+
+    def test_negative_unproduced_output(self, tmp_path):
+        # add a phantom output the organ never writes
+        bad = {
+            "inputs": [
+                {"name": "op", "type": "string", "required": True},
+                {"name": "interview_type", "type": "string", "required": False},
+                {"name": "project_id", "type": "integer", "required": False},
+                {"name": "project_exists", "type": "boolean", "required": False},
+                {"name": "transcript", "type": "string", "required": False},
+                {"name": "extracted_config", "type": "object", "required": False},
+            ],
+            "outputs": [
+                {"name": "eligible", "type": "boolean"},
+                {"name": "reason", "type": "string"},
+                {"name": "valid", "type": "boolean"},
+                {"name": "config", "type": "object"},
+                {"name": "error", "type": "string"},
+                {"name": "phantom", "type": "string"},
+            ],
+        }
+        proc = self._run_check_ports_with(tmp_path, bad)
+        assert proc.returncode != 0
+        assert "never produced" in proc.stdout

@@ -1,0 +1,11 @@
+{
+  "_comment": "Vendored type vocabulary. The canonical orchestrator vocabulary lives at Data-Flow-Advisory/orchestrator@feat/drift-gate/types.json but is UNREACHABLE to this build (repo + raw both 404). These are the JSON-primitive types the ports map to; once the canonical types.json is readable the type *names* should be reconciled. No new/non-primitive type was needed for this organ.",
+  "types": {
+    "string":  {"json": "string",  "description": "UTF-8 text"},
+    "integer": {"json": "integer", "description": "Whole number"},
+    "number":  {"json": "number",  "description": "Integer or float"},
+    "boolean": {"json": "boolean", "description": "true / false"},
+    "object":  {"json": "object",  "description": "JSON object (may be null when the port is optional/invalid)"},
+    "array":   {"json": "array",   "description": "JSON array"}
+  }
+}

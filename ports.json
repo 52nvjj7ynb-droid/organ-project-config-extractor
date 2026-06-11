@@ -1,0 +1,17 @@
+{
+  "inputs": [
+    {"name": "op", "type": "string", "required": true},
+    {"name": "interview_type", "type": "string", "required": false},
+    {"name": "project_id", "type": "integer", "required": false},
+    {"name": "project_exists", "type": "boolean", "required": false},
+    {"name": "transcript", "type": "string", "required": false},
+    {"name": "extracted_config", "type": "object", "required": false}
+  ],
+  "outputs": [
+    {"name": "eligible", "type": "boolean"},
+    {"name": "reason", "type": "string"},
+    {"name": "valid", "type": "boolean"},
+    {"name": "config", "type": "object"},
+    {"name": "error", "type": "string"}
+  ]
+}

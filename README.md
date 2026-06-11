@@ -54,3 +54,20 @@ ORGAN_INPUT=samples/gate_eligible.json python3 organ.py
 python3 check_ports.py      # ports.json conformance
 python3 -m pytest -v        # full suite
 ```
+
+## Connection-standard ports
+
+`ports.json` declares the organ's `inputs`/`outputs` per the orchestrator
+connection standard. `check_ports.py` (wired into `conformance.yml`) asserts:
+1. `ports.json` parses with the `{inputs:[{name,type,required}], outputs:[{name,type}]}` shape;
+2. every declared type exists in the type vocabulary (`types.json`);
+3. `decide` **reads** exactly the declared input names (static AST scan of `state.get(...)`);
+4. `decide` **writes** exactly the declared output names (behavioural union over
+   representative states covering both ops — multi-op union coverage).
+
+> **Type-vocabulary note.** The canonical orchestrator vocabulary
+> (`Data-Flow-Advisory/orchestrator@feat/drift-gate/CONNECTORS.md` + `types.json`)
+> was **unreachable** at build time (repo + raw both `404`). `types.json` here is a
+> vendored JSON-primitive vocabulary so the conformance check is self-contained and
+> green; no new/non-primitive type was needed. **The type _names_ should be
+> reconciled with the canonical `types.json` once it is readable.**
